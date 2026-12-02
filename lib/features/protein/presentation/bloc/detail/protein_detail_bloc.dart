@@ -24,7 +24,11 @@ class ProteinDetailBloc extends Bloc<ProteinDetailEvent, ProteinDetailState> {
 
       var related = const <ProteinModel>[];
       if (protein.relatedIds.isNotEmpty) {
-        related = await _repository.getProteinsByIds(protein.relatedIds);
+        try {
+          related = await _repository.getProteinsByIds(protein.relatedIds);
+        } on LoadException {
+          related = const <ProteinModel>[];
+        }
         if (isClosed) return;
       }
 
