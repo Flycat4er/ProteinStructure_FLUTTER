@@ -113,23 +113,36 @@ class _DetailContent extends StatelessWidget {
               MethodBadge(method: protein.method),
               SectionHeader(title: l10n.sectionGeneral),
               FactItem(label: l10n.labelPdbId, value: protein.displayId),
-              FactItem(label: l10n.labelOrganism, value: protein.organism),
-              FactItem(label: l10n.labelClassification, value: protein.classification),
-              FactItem(label: l10n.labelReleaseDate, value: protein.releaseDate),
+              FactItem(
+                label: l10n.labelOrganism,
+                value: protein.organism ?? l10n.noData,
+              ),
+              FactItem(
+                label: l10n.labelClassification,
+                value: protein.classification ?? l10n.noData,
+              ),
+              FactItem(
+                label: l10n.labelReleaseDate,
+                value: protein.releaseDate ?? l10n.noData,
+              ),
               SectionHeader(title: l10n.sectionStructure),
               FactItem(
                 label: l10n.labelResolution,
-                value: protein.resolution != null
-                    ? l10n.resolutionFormat(protein.resolution!.toStringAsFixed(2))
+                value: protein.resolutionFormatted != null
+                    ? l10n.resolutionFormat(protein.resolutionFormatted!)
                     : l10n.resolutionNa,
               ),
               FactItem(
                 label: l10n.labelWeight,
-                value: l10n.weightFormat(protein.weightFormatted),
+                value: protein.weightFormatted != null
+                    ? l10n.weightFormat(protein.weightFormatted!)
+                    : l10n.noData,
               ),
               FactItem(
                 label: l10n.labelResidues,
-                value: l10n.residuesFormat(protein.residuesFormatted),
+                value: protein.residuesFormatted != null
+                    ? l10n.residuesFormat(protein.residuesFormatted!)
+                    : l10n.noData,
               ),
               if (protein.authors.isNotEmpty || protein.citationTitle != null) ...[
                 SectionHeader(title: l10n.sectionAuthors),

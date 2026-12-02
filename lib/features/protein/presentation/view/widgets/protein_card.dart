@@ -20,6 +20,11 @@ class ProteinCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    final metricsParts = [
+      if (protein.weightFormatted case final weight?) l10n.weightFormat(weight),
+      if (protein.residuesFormatted case final residues?)
+        l10n.residuesFormat(residues),
+    ];
 
     return CardSurface(
       onTap: () => context.push(AppRoutes.detail(protein.id)),
@@ -48,24 +53,27 @@ class ProteinCard extends StatelessWidget {
               color: theme.colorScheme.onSurface,
             ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            protein.organism,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+          if (protein.organism case final organism?) ...[
+            const SizedBox(height: 2),
+            Text(
+              organism,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
+          ],
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               MethodBadge(method: protein.method),
-              Text(
-                '${l10n.weightFormat(protein.weightFormatted)} • ${l10n.residuesFormat(protein.residuesFormatted)}',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.outline,
+              if (metricsParts.isNotEmpty)
+                Text(
+                  metricsParts.join(' • '),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.outline,
+                  ),
                 ),
-              ),
             ],
           ),
         ],

@@ -44,5 +44,6 @@
     }
   },
   "errorBadResponse": "Server returned unexpected response",
-  "actionRetry": "Retry"
+  "actionRetry": "Retry",
+  "noData": "No data"
 }

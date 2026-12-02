@@ -15,42 +15,35 @@ extension ProteinEntryDtoMapper on ProteinEntryDto {
         ? rcsbEntryInfo!.resolutionCombined.first
         : null;
 
-    final shortName = polymer?.rcsbPolymerEntity?.pdbxDescription?.trim() ??
-        struct?.title?.trim() ??
+    final shortName = _nonEmpty(polymer?.rcsbPolymerEntity?.pdbxDescription) ??
+        _nonEmpty(struct?.title) ??
         rcsbId;
 
     final organism = (polymer?.rcsbEntitySourceOrganism.isNotEmpty ?? false)
-        ? polymer!.rcsbEntitySourceOrganism.first.scientificName ??
-            polymer.rcsbEntitySourceOrganism.first.commonName ??
-            'Unknown'
-        : 'Unknown';
+        ? _nonEmpty(polymer!.rcsbEntitySourceOrganism.first.scientificName) ??
+            _nonEmpty(polymer.rcsbEntitySourceOrganism.first.commonName)
+        : null;
 
-    final classification = structKeywords?.pdbxKeywords?.trim() ?? 'Other';
-
-    final polymerComposition =
-        rcsbEntryInfo?.polymerComposition ?? 'protein';
-
-    final monomerCount =
-        rcsbEntryInfo?.depositedPolymerMonomerCount ?? 0;
-
+    final classification = _nonEmpty(structKeywords?.pdbxKeywords);
+    final polymerComposition = _nonEmpty(rcsbEntryInfo?.polymerComposition);
+    final monomerCount = rcsbEntryInfo?.depositedPolymerMonomerCount;
     final molecularWeight =
         rcsbEntryInfo?.molecularWeight ??
-        polymer?.rcsbPolymerEntity?.formulaWeight ??
-        0.0;
+        polymer?.rcsbPolymerEntity?.formulaWeight;
 
-    final rawDate = rcsbAccessionInfo?.initialReleaseDate ?? '';
-    final releaseDate =
-        rawDate.length >= 10 ? rawDate.substring(0, 10) : rawDate;
+    final rawDate = _nonEmpty(rcsbAccessionInfo?.initialReleaseDate);
+    final releaseDate = rawDate == null
+        ? null
+        : (rawDate.length >= 10 ? rawDate.substring(0, 10) : rawDate);
 
     final authors = [
-      for (final author in auditAuthor)
-        if (author.name != null && author.name!.isNotEmpty) author.name!,
+      for (final author in auditAuthor) ?_nonEmpty(author.name),
     ];
 
     return ProteinModel(
       id: rcsbId,
       shortName: shortName,
-      title: struct?.title?.trim() ?? rcsbId,
+      title: _nonEmpty(struct?.title) ?? rcsbId,
       organism: organism,
       classification: classification,
       method: method,
@@ -60,8 +53,13 @@ extension ProteinEntryDtoMapper on ProteinEntryDto {
       molecularWeightKDa: molecularWeight,
       releaseDate: releaseDate,
       authors: authors,
-      citationTitle: rcsbPrimaryCitation?.title?.trim(),
+      citationTitle: _nonEmpty(rcsbPrimaryCitation?.title),
       relatedIds: relatedIds,
     );
   }
+}
+
+String? _nonEmpty(String? value) {
+  final trimmed = value?.trim();
+  return (trimmed != null && trimmed.isNotEmpty) ? trimmed : null;
 }

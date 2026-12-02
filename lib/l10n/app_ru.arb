@@ -79,5 +79,6 @@
     }
   },
   "errorBadResponse": "Сервер прислал непонятный ответ",
-  "actionRetry": "Повторить"
+  "actionRetry": "Повторить",
+  "noData": "Нет данных"
 }
