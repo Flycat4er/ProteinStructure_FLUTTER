@@ -2,7 +2,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'protein_search_response_dto.g.dart';
 
-@JsonSerializable()
+@JsonSerializable(checked: true)
 final class ProteinSearchResponseDto {
   const ProteinSearchResponseDto({
     this.totalCount = 0,
@@ -21,7 +21,7 @@ final class ProteinSearchResponseDto {
   final List<ProteinSearchResultDto> resultSet;
 }
 
-@JsonSerializable()
+@JsonSerializable(checked: true)
 final class ProteinSearchResultDto {
   const ProteinSearchResultDto({
     required this.identifier,

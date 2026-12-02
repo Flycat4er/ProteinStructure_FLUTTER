@@ -2,7 +2,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'polymer_entity_dto.g.dart';
 
-@JsonSerializable()
+@JsonSerializable(checked: true)
 final class PolymerEntityDto {
   const PolymerEntityDto({
     this.rcsbPolymerEntity,
@@ -21,7 +21,7 @@ final class PolymerEntityDto {
   final List<EntitySourceOrganismDto> rcsbEntitySourceOrganism;
 }
 
-@JsonSerializable()
+@JsonSerializable(checked: true)
 final class PolymerEntityDetailsDto {
   const PolymerEntityDetailsDto({
     this.pdbxDescription,
@@ -40,7 +40,7 @@ final class PolymerEntityDetailsDto {
   final double? formulaWeight;
 }
 
-@JsonSerializable()
+@JsonSerializable(checked: true)
 final class EntitySourceOrganismDto {
   const EntitySourceOrganismDto({
     this.scientificName,

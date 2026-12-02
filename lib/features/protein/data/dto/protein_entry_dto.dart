@@ -2,7 +2,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'protein_entry_dto.g.dart';
 
-@JsonSerializable()
+@JsonSerializable(checked: true)
 final class ProteinEntryDto {
   const ProteinEntryDto({
     required this.rcsbId,
@@ -44,7 +44,7 @@ final class ProteinEntryDto {
   final EntryCitationDto? rcsbPrimaryCitation;
 }
 
-@JsonSerializable()
+@JsonSerializable(checked: true)
 final class EntryStructDto {
   const EntryStructDto({this.title});
 
@@ -56,7 +56,7 @@ final class EntryStructDto {
   final String? title;
 }
 
-@JsonSerializable()
+@JsonSerializable(checked: true)
 final class EntryStructKeywordsDto {
   const EntryStructKeywordsDto({this.pdbxKeywords});
 
@@ -69,7 +69,7 @@ final class EntryStructKeywordsDto {
   final String? pdbxKeywords;
 }
 
-@JsonSerializable()
+@JsonSerializable(checked: true)
 final class EntryExptlDto {
   const EntryExptlDto({this.method});
 
@@ -81,7 +81,7 @@ final class EntryExptlDto {
   final String? method;
 }
 
-@JsonSerializable()
+@JsonSerializable(checked: true)
 final class EntryInfoDto {
   const EntryInfoDto({
     this.resolutionCombined = const [],
@@ -108,7 +108,7 @@ final class EntryInfoDto {
   final String? polymerComposition;
 }
 
-@JsonSerializable()
+@JsonSerializable(checked: true)
 final class EntryAccessionInfoDto {
   const EntryAccessionInfoDto({this.initialReleaseDate});
 
@@ -121,7 +121,7 @@ final class EntryAccessionInfoDto {
   final String? initialReleaseDate;
 }
 
-@JsonSerializable()
+@JsonSerializable(checked: true)
 final class EntryAuthorDto {
   const EntryAuthorDto({this.name});
 
@@ -133,7 +133,7 @@ final class EntryAuthorDto {
   final String? name;
 }
 
-@JsonSerializable()
+@JsonSerializable(checked: true)
 final class EntryCitationDto {
   const EntryCitationDto({this.title});
 

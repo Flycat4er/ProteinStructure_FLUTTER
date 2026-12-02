@@ -7,20 +7,36 @@ part of 'polymer_entity_dto.dart';
 // **************************************************************************
 
 PolymerEntityDto _$PolymerEntityDtoFromJson(Map<String, dynamic> json) =>
-    PolymerEntityDto(
-      rcsbPolymerEntity: json['rcsb_polymer_entity'] == null
-          ? null
-          : PolymerEntityDetailsDto.fromJson(
-              json['rcsb_polymer_entity'] as Map<String, dynamic>,
-            ),
-      rcsbEntitySourceOrganism:
-          (json['rcsb_entity_source_organism'] as List<dynamic>?)
-              ?.map(
-                (e) =>
-                    EntitySourceOrganismDto.fromJson(e as Map<String, dynamic>),
-              )
-              .toList() ??
-          [],
+    $checkedCreate(
+      'PolymerEntityDto',
+      json,
+      ($checkedConvert) {
+        final val = PolymerEntityDto(
+          rcsbPolymerEntity: $checkedConvert(
+            'rcsb_polymer_entity',
+            (v) => v == null
+                ? null
+                : PolymerEntityDetailsDto.fromJson(v as Map<String, dynamic>),
+          ),
+          rcsbEntitySourceOrganism: $checkedConvert(
+            'rcsb_entity_source_organism',
+            (v) =>
+                (v as List<dynamic>?)
+                    ?.map(
+                      (e) => EntitySourceOrganismDto.fromJson(
+                        e as Map<String, dynamic>,
+                      ),
+                    )
+                    .toList() ??
+                [],
+          ),
+        );
+        return val;
+      },
+      fieldKeyMap: const {
+        'rcsbPolymerEntity': 'rcsb_polymer_entity',
+        'rcsbEntitySourceOrganism': 'rcsb_entity_source_organism',
+      },
     );
 
 Map<String, dynamic> _$PolymerEntityDtoToJson(PolymerEntityDto instance) =>
@@ -31,9 +47,23 @@ Map<String, dynamic> _$PolymerEntityDtoToJson(PolymerEntityDto instance) =>
 
 PolymerEntityDetailsDto _$PolymerEntityDetailsDtoFromJson(
   Map<String, dynamic> json,
-) => PolymerEntityDetailsDto(
-  pdbxDescription: json['pdbx_description'] as String?,
-  formulaWeight: (json['formula_weight'] as num?)?.toDouble(),
+) => $checkedCreate(
+  'PolymerEntityDetailsDto',
+  json,
+  ($checkedConvert) {
+    final val = PolymerEntityDetailsDto(
+      pdbxDescription: $checkedConvert('pdbx_description', (v) => v as String?),
+      formulaWeight: $checkedConvert(
+        'formula_weight',
+        (v) => (v as num?)?.toDouble(),
+      ),
+    );
+    return val;
+  },
+  fieldKeyMap: const {
+    'pdbxDescription': 'pdbx_description',
+    'formulaWeight': 'formula_weight',
+  },
 );
 
 Map<String, dynamic> _$PolymerEntityDetailsDtoToJson(
@@ -45,9 +75,20 @@ Map<String, dynamic> _$PolymerEntityDetailsDtoToJson(
 
 EntitySourceOrganismDto _$EntitySourceOrganismDtoFromJson(
   Map<String, dynamic> json,
-) => EntitySourceOrganismDto(
-  scientificName: json['scientific_name'] as String?,
-  commonName: json['common_name'] as String?,
+) => $checkedCreate(
+  'EntitySourceOrganismDto',
+  json,
+  ($checkedConvert) {
+    final val = EntitySourceOrganismDto(
+      scientificName: $checkedConvert('scientific_name', (v) => v as String?),
+      commonName: $checkedConvert('common_name', (v) => v as String?),
+    );
+    return val;
+  },
+  fieldKeyMap: const {
+    'scientificName': 'scientific_name',
+    'commonName': 'common_name',
+  },
 );
 
 Map<String, dynamic> _$EntitySourceOrganismDtoToJson(
