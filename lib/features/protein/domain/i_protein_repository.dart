@@ -1,7 +1,8 @@
 import 'package:protein_structure/features/protein/domain/protein_model.dart';
+import 'package:protein_structure/features/protein/domain/protein_page_model.dart';
 
 abstract interface class IProteinRepository {
-  Future<List<ProteinModel>> getProteins({
+  Future<ProteinPageModel> getProteins({
     required int offset,
     required int limit,
   });
