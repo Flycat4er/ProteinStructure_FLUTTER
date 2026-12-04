@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:protein_structure/common/navigation/app_router.dart';
 import 'package:protein_structure/common/widgets/app_scaffold.dart';
 import 'package:protein_structure/common/widgets/load_error_view.dart';
 import 'package:protein_structure/features/protein/presentation/bloc/list/protein_list_cubit.dart';
 import 'package:protein_structure/features/protein/presentation/bloc/list/protein_list_state.dart';
+import 'package:protein_structure/features/protein/presentation/view/widgets/cache_banner.dart';
 import 'package:protein_structure/features/protein/presentation/view/widgets/protein_card.dart';
 import 'package:protein_structure/features/protein/presentation/view/widgets/search_field.dart';
 import 'package:protein_structure/l10n/app_localizations.dart';
@@ -18,6 +21,13 @@ class ProteinListScreen extends StatelessWidget {
     final cubit = context.read<ProteinListCubit>();
 
     return AppScaffold(
+      actions: [
+        IconButton(
+          onPressed: () => context.push(AppRoutes.favorites),
+          tooltip: l10n.actionOpenFavorites,
+          icon: const Icon(Icons.star),
+        ),
+      ],
       body: Column(
         children: [
           Padding(
@@ -26,6 +36,11 @@ class ProteinListScreen extends StatelessWidget {
               initialQuery: cubit.state.query,
               onChanged: cubit.search,
             ),
+          ),
+          BlocSelector<ProteinListCubit, ProteinListState, bool>(
+            selector: (state) => state is ProteinListLoaded && state.fromCache,
+            builder: (context, fromCache) =>
+                fromCache ? const CacheBanner() : const SizedBox.shrink(),
           ),
           Expanded(
             child: BlocBuilder<ProteinListCubit, ProteinListState>(
@@ -123,7 +138,10 @@ class _ProteinListState extends State<_ProteinList> {
       itemCount: state.items.length + (showFooter ? 1 : 0),
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) => index < state.items.length
-          ? ProteinCard(protein: state.items[index])
+          ? ProteinCard(
+              protein: state.items[index],
+              onTap: () => context.go(AppRoutes.detail(state.items[index].id)),
+            )
           : _Footer(state: state),
     );
   }

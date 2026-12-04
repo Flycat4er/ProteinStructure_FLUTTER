@@ -18,9 +18,11 @@ final class ProteinListLoaded extends ProteinListState {
     required this.hasMore,
     this.isLoadingMore = false,
     this.loadMoreError,
+    this.fromCache = false,
   });
 
   final List<ProteinModel> items;
+  final bool fromCache;
   final bool hasMore;
   final bool isLoadingMore;
   final LoadException? loadMoreError;
