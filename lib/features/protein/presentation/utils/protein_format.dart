@@ -34,8 +34,8 @@ extension ProteinResolutionFormat on double? {
 extension ProteinFormat on ProteinModel {
   String get displayId => id.toUpperCase();
   String get displayName => shortName;
-  String get weightFormatted => molecularWeightKDa.toStringAsFixed(1);
-  String get residuesFormatted => monomerCount.toString();
+  String? get weightFormatted => molecularWeightKDa?.toStringAsFixed(1);
+  String? get residuesFormatted => monomerCount?.toString();
   String? get resolutionFormatted => resolution?.toStringAsFixed(2);
   Color get methodColor => method.color;
   Color get resolutionColor => resolution.resolutionColor;
