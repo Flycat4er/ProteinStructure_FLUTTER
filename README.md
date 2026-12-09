@@ -1,81 +1,270 @@
-# Структуры белков — каталог макромолекул (Flutter)
+![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-0175C2?logo=dart&logoColor=white)
+![flutter_bloc](https://img.shields.io/badge/flutter__bloc-9.1-00A6E0)
+![go_router](https://img.shields.io/badge/go__router-18.0-4CAF50)
+![Data](https://img.shields.io/badge/Data-RCSB%20PDB-326599)
+![Storage](https://img.shields.io/badge/Storage-shared__preferences-795548)
+![Platforms](https://img.shields.io/badge/platforms-web%20%7C%20Windows%20%7C%20Android-lightgrey)
 
-ЛР6 «Платформа». Каталог пространственных структур белков из [RCSB Protein Data Bank](https://search.rcsb.org/) с сохранением настроек темы и языка, офлайн-кэшем списка и деталей, разделом «Избранное», адаптивной двухколоночной раскладкой для широких окон и кроссплатформенным экспортом избранного в CSV.
+# Структуры белков — каталог макромолекул
 
-## Запуск на двух таргетах
+Каталог пространственных структур белков из RCSB Protein Data Bank на Flutter: поиск, просмотр карточек, связанные структуры и избранное.
+
+ЛР6 «Платформа». К данным из сети добавлены локальное хранилище, избранное, экспорт и адаптивная навигация.
+
+Таргеты ЛР6: браузер и Windows Desktop. Дополнительно приложение собирается под Android.
+
+## Возможности
+
+- Каталог структур из RCSB PDB с загрузкой по 10 записей.
+- Подгрузка следующей страницы при прокрутке.
+- Поиск по ID и названию с задержкой 400 мс.
+- Просмотр разрешения, метода, организма, массы, числа остатков, авторов и публикации.
+- Связанные структуры с переходом к их деталям.
+- Сообщения об ошибках и повтор загрузки.
+- Сохранение темы и языка с восстановлением до первого кадра.
+- Избранное с хранением структур целиком.
+- Сохранение каждой загруженной страницы каталога и открытых деталей.
+- Каталог без сети с плашкой «Показаны сохранённые данные».
+- Избранное без сети.
+- Две колонки при ширине окна от 840 логических пикселей.
+- Экспорт избранного в CSV: скачивание в браузере и сохранение файла на desktop/Android.
+
+Названия, организмы и методы структур отображаются на языке источника.
+
+## Запуск
+
+### Подготовка
+
+Нужны Flutter SDK и браузер на базе Chromium. Для запуска на Windows нужен Visual Studio с компонентами C++.
+
+В новом окне PowerShell команда `flutter` может быть недоступна, если SDK не добавлен в `PATH`. Тогда сначала добавь его в текущую сессию терминала:
+
+```powershell
+$env:PATH += ";C:\flutterSDK\bin"   # подставь путь к своему Flutter SDK
+```
+
+Проверка, что команда доступна:
+
+```powershell
+flutter --version
+```
+
+Дальше — из корня проекта:
 
 ```bash
 flutter pub get
-flutter run -d edge --web-port 8080     # первый таргет: браузер (или -d chrome --web-port 8080)
-flutter run -d windows                  # второй таргет: Windows Desktop
 ```
 
-Если второй таргет — Android:
+Для сборки плагинов на Windows (`shared_preferences` и `path_provider`) требуется включённый «Режим разработчика» (Developer Mode) в параметрах Windows.
+
+### Браузер
 
 ```bash
-flutter devices                         # найти id эмулятора или устройства
-flutter run -d emulator-5554            # запуск на эмуляторе Android
+flutter run -d edge --web-port 8080     # или -d chrome --web-port 8080
 ```
 
-`--web-port 8080` обязателен для браузера: без него при каждом запуске выбирается случайный порт, и браузер создаёт новое пустое хранилище `localStorage`.
+Постоянный порт нужен для сохранения одного адреса хранилища. У разных портов отдельный `localStorage`.
 
-Для сборки плагинов на Windows (например, `shared_preferences` и `path_provider`) требуется включённый «Режим разработчика» (Developer Mode) в параметрах Windows.
-
-Язык можно также задать флагом сборки:
+Проверить английскую локаль с запуска:
 
 ```bash
 flutter run -d edge --web-port 8080 --dart-define=LOCALE=en
 ```
 
-## Платформа, кэш и избранное (ЛР6)
-
-| Файл / Модуль | Что делает |
-|---|---|
-| `lib/main.dart` | Вызывает `WidgetsFlutterBinding.ensureInitialized()` и загружает настройки до `runApp` (без мигания темы и языка) |
-| `lib/common/settings/settings_storage.dart` | Обёртка над `SharedPreferencesWithCache`: хранит тему (`theme_mode`) и язык (`locale_code`) |
-| `lib/features/protein/data/dto/stored_protein_dto.dart` | `StoredProteinDto` с `.g.dart`: собственный формат записи для локального хранилища |
-| `lib/features/protein/data/mappers/stored_protein_mapper.dart` | Двусторонний маппер `ProteinModel ↔ StoredProteinDto` |
-| `lib/features/protein/data/data_sources/local_protein_data_source.dart` | `LocalProteinDataSource` на `SharedPreferencesAsync`: страницы кэша (`page_N_M`), детали (`entry_ID`) и избранное (`favorites`) в JSON |
-| `lib/features/protein/data/protein_repository.dart` | Сохраняет успешные сетевые страницы/детали в локальный датасорс; при `NoConnectionException` или `TimeoutLoadException` читает кэш |
-| `lib/features/protein/data/favorites_repository.dart` | Чтение/запись избранного целиком и экспорт в `protein_favorites.csv` |
-| `lib/features/protein/presentation/bloc/favorites/favorites_cubit.dart` | Состояние избранного в корне приложения (общее для звезды на детали и экрана избранного) |
-| `lib/common/layout/breakpoints.dart`, `adaptive_shell.dart` | Порог ширины `840` и каркас `ShellRoute`: список слева и экран маршрута справа на широких окнах |
-| `lib/common/platform/file_export.dart` | Условный импорт: скачивание Blob через `package:web` в браузере и запись файла на диск через `path_provider` + `dart:io` на desktop/Android |
-| `lib/common/platform/export_result.dart` | `sealed class ExportResult`: `SavedTo`, `Downloaded`, `NotSupported`, `ExportFailed` |
-
-В браузере все ключи сохраняются в `localStorage` (`F12 → Application → Local Storage → http://localhost:8080`).
-
-## Сеть и структура проекта (ЛР3 + ЛР6)
-
-Цепочка: **API-клиент → датасорсы (сеть / локальный) → репозиторий → Cubit/Bloc → экран.**
-
-- `lib/features/protein/domain` — доменные модели (`ProteinModel`, `ProteinPageModel`, `ProteinMethod`) и интерфейсы репозиториев (`IProteinRepository`, `IFavoritesRepository`)
-- `lib/features/protein/data` — `ProteinApi`, DTO (`json_serializable`), `NetworkProteinDataSource`, `LocalProteinDataSource`, мапперы и репозитории
-- `lib/features/protein/presentation` — `ProteinListCubit` (поиск, пагинация, флаг кэша), `ProteinDetailBloc` (параллельная загрузка связанных структур), `FavoritesCubit`, экраны и виджеты
-- `lib/common` — сеть (`DioClient`, `LoadException`), настройки (`SettingsStorage`), адаптив (`Breakpoints`, `AdaptiveShell`), экспорт (`file_export`), навигация (`go_router`), тема и локализация
-
-Перегенерация DTO при изменении моделей:
+### Windows Desktop
 
 ```bash
-dart run build_runner build --delete-conflicting-outputs
+flutter run -d windows
 ```
 
-## Проверка ARB
+### Android (дополнительный таргет)
 
 ```bash
+flutter devices                         # найти id эмулятора или устройства
+flutter run -d emulator-5554
+```
+
+Хранилища браузера, Windows и Android независимы. Настройки и избранное сохраняются отдельно для каждого таргета.
+
+## Архитектура
+
+Структура построена по фичам с разделением на `data`, `domain` и `presentation`.
+
+Сетевые данные проходят через API-клиент, сетевой датасорс и репозиторий. Репозиторий преобразует DTO в доменные модели, которые используют Cubit и Bloc.
+
+Рядом с сетевым датасорсом находится локальный. Выбор между сетью и сохранёнными данными выполняет репозиторий.
+
+```text
+lib/
+  main.dart
+  app.dart
+  common/
+    layout/
+    navigation/
+    network/
+    platform/
+    settings/
+    theme/
+    widgets/
+  features/protein/
+    data/
+      api/
+      data_sources/
+      dto/
+      mappers/
+      protein_repository.dart
+      favorites_repository.dart
+    domain/
+    presentation/
+      bloc/
+      utils/
+      view/
+        widgets/
+  l10n/
+```
+
+Зависимости собираются в `app.dart`. Настройки создаются в `main.dart` до вызова `runApp`.
+
+Cubit, Bloc и виджеты не работают напрямую с Dio, JSON и платформенным хранилищем.
+
+## Сеть
+
+Источник данных — [RCSB Protein Data Bank](https://www.rcsb.org/).
+
+| Метод | Назначение |
+|---|---|
+| Search API v2 `/rcsbsearch/v2/query` | Поиск структур и пагинация |
+| Data API `/rest/v1/core/entry/{id}` | Основные сведения о структуре |
+| Data API `/rest/v1/core/polymer_entity/{id}/{entity}` | Полимерная сущность |
+
+`Dio` создаётся один раз в `DioClient`. Базовые адреса, таймауты (10 с на соединение, 20 с на ответ) и журналирование в debug заданы там же.
+
+Ошибки `DioException` переводятся в собственные исключения `LoadException`: нет соединения, таймаут, 404, ошибка сервера, некорректный ответ. Экраны показывают сообщение и кнопку «Повторить».
+
+Связанные структуры подбираются по ключевым словам текущей записи. Ошибка загрузки связанных структур не скрывает основную карточку.
+
+## Хранение данных
+
+### Настройки
+
+`SettingsStorage` использует `SharedPreferencesWithCache` с allowList из двух ключей.
+
+Тема и язык читаются до `runApp`, поэтому начальное состояние Cubit уже содержит сохранённые настройки, а первый кадр рисуется без мигания.
+
+### Каталог
+
+`LocalProteinDataSource` использует `SharedPreferencesAsync`.
+
+Каждая успешно загруженная страница сразу сохраняется JSON-строкой под отдельным ключом, содержащим смещение и размер страницы. Открытая деталь сохраняется отдельным ключом.
+
+При отсутствии соединения или таймауте репозиторий возвращает сохранённую страницу с флагом `fromCache`. Экран списка показывает плашку сохранённых данных. При открытии детали без сети используется сохранённая копия.
+
+Если сохранённого нет, ошибка передаётся экрану с кнопкой «Повторить». Ошибки сервера и 404 не подменяются кэшем.
+
+Повреждённые или несовместимые сохранённые данные считаются отсутствующими.
+
+### Избранное
+
+В избранном структура хранится целиком через `StoredProteinDto`: ID, название, организм, метод, разрешение, масса, число остатков, дата, авторы, публикация и связанные ID.
+
+Корневой `FavoritesCubit` управляет добавлением и удалением. Загрузка выполняется один раз, операции изменения идут последовательно, поэтому быстрые нажатия и нажатие до окончания загрузки не приводят к потере списка.
+
+Избранное доступно после перезапуска и без сети.
+
+JSON для хранения генерируется через `json_serializable`. Файлы `*.g.dart` включены в репозиторий.
+
+### Ключи локального хранилища
+
+| Ключ | Назначение | Значение |
+|---|---|---|
+| `theme_mode` | выбранная тема | `light` / `dark` |
+| `locale_code` | выбранный язык | `ru` / `en` |
+| `favorites` | избранные структуры | JSON-массив полных моделей |
+| `page_<offset>_<limit>` | кэш страницы каталога | JSON-массив записей (например, `page_0_10`) |
+| `entry_<ID>` | кэш открытой детали | JSON одной структуры (например, `entry_10DR`) |
+
+Ключи создаются по мере использования: страница — после успешной загрузки, `entry_*` — при открытии карточки. Поэтому набор ключей растёт по мере прокрутки списка и просмотра деталей.
+
+В браузере все ключи находятся в `localStorage` без префикса `flutter.`: DevTools → Application → Local Storage → `http://localhost:8080`.
+
+### Ограничения офлайн-режима
+
+- Кэшируются страницы основного каталога и ранее открытые детали.
+- Результаты произвольного поиска отдельно не кэшируются: без сети поиск покажет ошибку с кнопкой «Повторить».
+- Избранное полностью доступно без сети, потому что хранит модели целиком.
+- Если ранее не было загружено ни одной страницы, каталог без сети покажет ошибку, а не пустой список.
+
+## Адаптивная раскладка
+
+При ширине окна от 840 логических пикселей список находится слева (420 px), содержимое текущего маршрута — справа.
+
+При меньшей ширине используется одна колонка. Деталь открывается отдельным экраном, кнопка «назад» возвращает к предыдущему маршруту.
+
+Раскладка выбирается по ширине окна через `MediaQuery`, независимо от платформы.
+
+На маршруте `/` в широком окне справа показывается подсказка выбора структуры, а в узком — список. Поэтому список существует ровно в одном экземпляре при любой ширине и не дублируется под деталью.
+
+## Навигация
+
+| Адрес | Содержимое |
+|---|---|
+| `/` | Каталог; в широком окне справа подсказка выбора структуры |
+| `/favorites` | Избранное |
+| `/protein/:id` | Деталь структуры |
+| Неизвестный адрес | Сообщение об отсутствии страницы |
+
+Маршруты списка, избранного и детали находятся внутри одного `ShellRoute`. Экран детали получает `ValueKey` по ID для обновления при выборе другой структуры.
+
+Основной список открывает деталь через `go`. Связанные структуры открываются через `push`, сохраняя возможность вернуться к предыдущей карточке.
+
+## Экспорт
+
+На экране избранного доступна кнопка экспорта.
+
+Файл `protein_favorites.csv` содержит сохранённые структуры в читаемом CSV: ID, название, организм, классификация, метод, разрешение, масса, число остатков и дата.
+
+- В браузере файл скачивается через `package:web` как `Blob`.
+- На Windows Desktop и Android файл записывается через `dart:io` и `path_provider` в папку загрузок; если она недоступна, используется папка документов приложения.
+- После сохранения на экране отображается путь к файлу.
+- При скачивании в браузере отображается сообщение о том, что файл передан браузеру.
+- При неподдерживаемой операции или любой ошибке также показывается сообщение.
+
+Платформенные реализации подключаются условным импортом. Результат описан через `sealed`-класс `ExportResult`: `SavedTo`, `Downloaded`, `NotSupported`, `ExportFailed`.
+
+## Локализация и оформление
+
+Интерфейс доступен на русском и английском языках. Подписи находятся в ARB-файлах, код локализации генерируется через `gen_l10n`.
+
+Светлая и тёмная темы построены на `ColorScheme` и сохраняются между запусками. Шрифт Roboto включён в assets, чтобы кириллица корректно отображалась в web без обращения к внешней сети.
+
+## Генерация и анализ
+
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+dart format lib
+flutter analyze
 dart run tool/check_arb.dart
 ```
 
-## Демонстрация
+После изменения DTO нужно повторно запустить `build_runner` и включить обновлённые `*.g.dart` в коммит.
 
-| WebApp |
-| :---: |
-| <img width="700" height="450" alt="web" src="https://github.com/user-attachments/assets/9d76cbed-da5d-464a-be9a-50efb56852fa" /> |
+## Проверка без сети в браузере
 
-| DesktopApp |
-| :---: |
-| <img width="640" height="375" alt="desk flutter" src="https://github.com/user-attachments/assets/836512e0-7b16-4d90-bfbe-42677e325f48" /> |
+Сначала откройте каталог с сетью и дождитесь загрузки. Для сохранения дополнительных страниц прокрутите список вниз и откройте пару деталей.
 
-| AndroidApp |
-| :---: |
-| <img width="380" height="654" alt="android vid (1) (1)" src="https://github.com/user-attachments/assets/cff3817a-8428-4048-bb9f-c67b629be475" /> |
+Для проверки через локальный debug-сервер заблокируйте домены `search.rcsb.org` и `data.rcsb.org` в Chrome DevTools (Network → Block request domain) и обновите страницу.
+
+Так файлы приложения продолжат загружаться с `localhost`, а запросы к API будут недоступны. После проверки снимите блокировку.
+
+Глобальный режим Offline при обновлении страницы может заблокировать загрузку самого приложения с локального сервера, и тогда вместо каталога будет пустая страница.
+
+Сохранённые ключи доступны в DevTools → Application → Local Storage → `http://localhost:8080`.
+
+## Источники и лицензии
+
+- Структуры и метаданные: [RCSB Protein Data Bank](https://www.rcsb.org/).
+- Учебный пример: [pokedex-flutter, l6-storage](https://github.com/safronov-a1exander/pokedex-flutter/tree/l6-storage).
+- Шрифт [Roboto](https://fonts.google.com/specimen/Roboto): Apache License 2.0.
+- Значки [Material Icons](https://fonts.google.com/icons): Apache License 2.0.
