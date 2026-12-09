@@ -1,11 +1,3 @@
-![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)
-![Dart](https://img.shields.io/badge/Dart-0175C2?logo=dart&logoColor=white)
-![flutter_bloc](https://img.shields.io/badge/flutter__bloc-9.1-00A6E0)
-![go_router](https://img.shields.io/badge/go__router-18.0-4CAF50)
-![Data](https://img.shields.io/badge/Data-RCSB%20PDB-326599)
-![Storage](https://img.shields.io/badge/Storage-shared__preferences-795548)
-![Platforms](https://img.shields.io/badge/platforms-web%20%7C%20Windows%20%7C%20Android-lightgrey)
-
 # Структуры белков — каталог макромолекул
 
 Каталог пространственных структур белков из RCSB Protein Data Bank на Flutter: поиск, просмотр карточек, связанные структуры и избранное.
