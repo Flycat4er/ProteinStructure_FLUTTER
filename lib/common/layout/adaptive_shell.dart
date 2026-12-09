@@ -16,7 +16,9 @@ class AdaptiveShell extends StatelessWidget {
       children: [
         const SizedBox(width: _listWidth, child: ProteinListScreen()),
         const VerticalDivider(width: 1),
-        Expanded(child: child),
+        Expanded(
+          child: ScaffoldMessenger(child: child),
+        ),
       ],
     );
   }
