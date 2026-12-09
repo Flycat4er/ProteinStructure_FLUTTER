@@ -5,21 +5,29 @@ import 'package:path_provider/path_provider.dart';
 import 'package:protein_structure/common/platform/export_result.dart';
 
 Future<ExportResult> exportTextFile(String fileName, String content) async {
-  final Directory directory;
   try {
-    directory =
-        await getDownloadsDirectory() ??
-        await getApplicationDocumentsDirectory();
+    Directory? downloads;
+
+    try {
+      downloads = await getDownloadsDirectory();
+    } on UnsupportedError {
+      downloads = null;
+    }
+
+    final directory = downloads ?? await getApplicationDocumentsDirectory();
+    await directory.create(recursive: true);
+
+    final file = File('${directory.path}${Platform.pathSeparator}$fileName');
+    await file.writeAsString(content, flush: true);
+
+    return SavedTo(file.path);
   } on MissingPluginException {
     return const NotSupported();
   } on UnsupportedError {
     return const NotSupported();
-  }
-  try {
-    final file = File('${directory.path}${Platform.pathSeparator}$fileName');
-    await file.writeAsString(content);
-    return SavedTo(file.path);
   } on FileSystemException catch (error) {
     return ExportFailed(error.message);
+  } on Object catch (error) {
+    return ExportFailed(error.toString());
   }
 }

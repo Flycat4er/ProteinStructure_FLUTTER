@@ -47,12 +47,20 @@ class FavoritesScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final result = await context.read<FavoritesCubit>().export();
+
+    if (!context.mounted) return;
+
     final message = switch (result) {
       SavedTo(:final path) => l10n.exportSavedTo(path),
       Downloaded() => l10n.exportDownloaded,
       NotSupported() => l10n.exportNotSupported,
       ExportFailed(:final reason) => l10n.exportFailed(reason),
     };
-    messenger.showSnackBar(SnackBar(content: Text(message)));
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 8),
+      ),
+    );
   }
 }
