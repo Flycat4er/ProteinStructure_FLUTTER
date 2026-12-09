@@ -8,9 +8,15 @@ class FavoritesCubit extends Cubit<List<ProteinModel>> {
 
   final IFavoritesRepository _repository;
 
-  Future<void> load() async {
+  Future<void>? _loadFuture;
+  Future<void> _pending = Future<void>.value();
+
+  Future<void> load() => _loadFuture ??= _load();
+
+  Future<void> _load() async {
     final items = await _repository.getAll();
-    if (!isClosed) emit(items);
+    if (isClosed) return;
+    emit(List<ProteinModel>.unmodifiable(items));
   }
 
   bool contains(String id) {
@@ -18,7 +24,21 @@ class FavoritesCubit extends Cubit<List<ProteinModel>> {
     return state.any((item) => item.id.toUpperCase() == target);
   }
 
-  Future<void> toggle(ProteinModel protein) async {
+  Future<void> toggle(ProteinModel protein) {
+    final operation = _pending.then((_) => _toggle(protein));
+
+    _pending = operation.then<void>(
+      (_) {},
+      onError: (Object error, StackTrace stackTrace) {},
+    );
+
+    return operation;
+  }
+
+  Future<void> _toggle(ProteinModel protein) async {
+    await load();
+    if (isClosed) return;
+
     final target = protein.id.toUpperCase();
     final next = contains(target)
         ? [
@@ -26,9 +46,20 @@ class FavoritesCubit extends Cubit<List<ProteinModel>> {
               if (item.id.toUpperCase() != target) item,
           ]
         : [...state, protein];
-    emit(next);
+
     await _repository.saveAll(next);
+    if (isClosed) return;
+
+    emit(List<ProteinModel>.unmodifiable(next));
   }
 
-  Future<ExportResult> export() => _repository.export(state);
+  Future<ExportResult> export() async {
+    try {
+      await load();
+      await _pending;
+      return await _repository.export(state);
+    } on Object catch (error) {
+      return ExportFailed(error.toString());
+    }
+  }
 }
