@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:protein_structure/common/network/load_exception.dart';
 import 'package:protein_structure/features/protein/domain/i_protein_repository.dart';
+import 'package:protein_structure/features/protein/domain/protein_page_model.dart';
 import 'package:protein_structure/features/protein/presentation/bloc/list/protein_list_state.dart';
 
 class ProteinListCubit extends Cubit<ProteinListState> {
@@ -38,25 +39,31 @@ class ProteinListCubit extends Cubit<ProteinListState> {
         items: current.items,
         hasMore: true,
         isLoadingMore: true,
+        fromCache: current.fromCache,
       ),
     );
     try {
-      final next = current.query.isEmpty
-          ? await _repository.getProteins(
-              offset: current.items.length,
-              limit: _pageSize,
-            )
-          : await _repository.searchProteins(
-              current.query,
-              offset: current.items.length,
-              limit: _pageSize,
-            );
+      final ProteinPageModel next;
+      if (current.query.isEmpty) {
+        next = await _repository.getProteins(
+          offset: current.items.length,
+          limit: _pageSize,
+        );
+      } else {
+        final found = await _repository.searchProteins(
+          current.query,
+          offset: current.items.length,
+          limit: _pageSize,
+        );
+        next = ProteinPageModel(items: found, fromCache: false);
+      }
       if (isClosed || state.query != current.query) return;
       emit(
         ProteinListLoaded(
           query: current.query,
-          items: [...current.items, ...next],
-          hasMore: next.length == _pageSize,
+          items: [...current.items, ...next.items],
+          hasMore: next.items.length == _pageSize,
+          fromCache: current.fromCache || next.fromCache,
         ),
       );
     } on LoadException catch (error) {
@@ -67,6 +74,7 @@ class ProteinListCubit extends Cubit<ProteinListState> {
           items: current.items,
           hasMore: true,
           loadMoreError: error,
+          fromCache: current.fromCache,
         ),
       );
     }
@@ -75,15 +83,24 @@ class ProteinListCubit extends Cubit<ProteinListState> {
   Future<void> _load(String query) async {
     emit(ProteinListLoading(query: query));
     try {
-      final items = query.isEmpty
-          ? await _repository.getProteins(offset: 0, limit: _pageSize)
-          : await _repository.searchProteins(query, offset: 0, limit: _pageSize);
+      final ProteinPageModel page;
+      if (query.isEmpty) {
+        page = await _repository.getProteins(offset: 0, limit: _pageSize);
+      } else {
+        final found = await _repository.searchProteins(
+          query,
+          offset: 0,
+          limit: _pageSize,
+        );
+        page = ProteinPageModel(items: found, fromCache: false);
+      }
       if (isClosed || state.query != query) return;
       emit(
         ProteinListLoaded(
           query: query,
-          items: items,
-          hasMore: items.length == _pageSize,
+          items: page.items,
+          hasMore: page.items.length == _pageSize,
+          fromCache: page.fromCache,
         ),
       );
     } on LoadException catch (error) {

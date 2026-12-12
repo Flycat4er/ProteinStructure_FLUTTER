@@ -9,6 +9,7 @@ import 'package:protein_structure/features/protein/presentation/bloc/detail/prot
 import 'package:protein_structure/features/protein/presentation/bloc/detail/protein_detail_state.dart';
 import 'package:protein_structure/features/protein/presentation/utils/protein_format.dart';
 import 'package:protein_structure/features/protein/presentation/view/widgets/fact_item.dart';
+import 'package:protein_structure/features/protein/presentation/view/widgets/favorite_button.dart';
 import 'package:protein_structure/features/protein/presentation/view/widgets/method_badge.dart';
 import 'package:protein_structure/features/protein/presentation/view/widgets/protein_card.dart';
 import 'package:protein_structure/features/protein/presentation/view/widgets/resolution_badge.dart';
@@ -30,6 +31,16 @@ class ProteinDetailScreen extends StatelessWidget {
         context.read<IProteinRepository>(),
       )..add(ProteinDetailOpened(id)),
       child: AppScaffold(
+        actions: [
+          BlocBuilder<ProteinDetailBloc, ProteinDetailState>(
+            builder: (context, state) => switch (state) {
+              ProteinDetailLoaded(:final protein) => FavoriteButton(
+                protein: protein,
+              ),
+              _ => const SizedBox.shrink(),
+            },
+          ),
+        ],
         body: BlocBuilder<ProteinDetailBloc, ProteinDetailState>(
           builder: (context, state) => switch (state) {
             ProteinDetailLoading() => const Center(

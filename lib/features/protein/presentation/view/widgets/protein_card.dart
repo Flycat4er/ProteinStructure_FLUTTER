@@ -12,9 +12,11 @@ class ProteinCard extends StatelessWidget {
   const ProteinCard({
     super.key,
     required this.protein,
+    this.onTap,
   });
 
   final ProteinModel protein;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +29,7 @@ class ProteinCard extends StatelessWidget {
     ];
 
     return CardSurface(
-      onTap: () => context.push(AppRoutes.detail(protein.id)),
+      onTap: onTap ?? () => context.push(AppRoutes.detail(protein.id)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -63,18 +65,24 @@ class ProteinCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              MethodBadge(method: protein.method),
-              if (metricsParts.isNotEmpty)
-                Text(
-                  metricsParts.join(' • '),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.outline,
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                MethodBadge(method: protein.method),
+                if (metricsParts.isNotEmpty)
+                  Text(
+                    metricsParts.join(' • '),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.outline,
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

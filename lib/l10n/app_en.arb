@@ -45,5 +45,16 @@
   },
   "errorBadResponse": "Server returned unexpected response",
   "actionRetry": "Retry",
-  "noData": "No data"
+  "noData": "No data",
+  "actionOpenFavorites": "Favorites",
+  "actionAddFavorite": "Add to favorites",
+  "actionRemoveFavorite": "Remove from favorites",
+  "favoritesEmpty": "No favorites yet. Tap the star on a structure page",
+  "cacheBanner": "No connection. Showing saved data",
+  "selectRecordHint": "Select a structure in the list",
+  "actionExportFavorites": "Export favorites",
+  "exportSavedTo": "File saved: {path}",
+  "exportDownloaded": "File handed to the browser, check Downloads",
+  "exportNotSupported": "File export is not available on this platform",
+  "exportFailed": "Could not save the file: {reason}"
 }

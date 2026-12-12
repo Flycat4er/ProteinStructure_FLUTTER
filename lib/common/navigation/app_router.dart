@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:protein_structure/common/layout/adaptive_shell.dart';
 import 'package:protein_structure/common/widgets/app_scaffold.dart';
+import 'package:protein_structure/features/protein/presentation/view/favorites_screen.dart';
 import 'package:protein_structure/features/protein/presentation/view/protein_detail_screen.dart';
-import 'package:protein_structure/features/protein/presentation/view/protein_list_screen.dart';
+import 'package:protein_structure/features/protein/presentation/view/protein_home_screen.dart';
 import 'package:protein_structure/l10n/app_localizations.dart';
 
 abstract final class AppRoutes {
   static const String list = '/';
+  static const String favorites = '/favorites';
   static String detail(String id) => '/protein/$id';
 }
 
@@ -21,22 +24,35 @@ abstract final class AppRouter {
     return GoRouter(
       initialLocation: AppRoutes.list,
       routes: [
-        GoRoute(
-          path: AppRoutes.list,
-          pageBuilder: (context, state) =>
-              _page(state, const ProteinListScreen()),
+        ShellRoute(
+          builder: (context, state, child) => AdaptiveShell(child: child),
           routes: [
             GoRoute(
-              path: 'protein/:id',
-              pageBuilder: (context, state) {
-                final id = state.pathParameters['id'];
-                return _page(
-                  state,
-                  id == null || id.isEmpty
-                      ? const _NotFoundScreen()
-                      : ProteinDetailScreen(id: id),
-                );
-              },
+              path: AppRoutes.list,
+              pageBuilder: (context, state) =>
+                  _page(state, const ProteinHomeScreen()),
+              routes: [
+                GoRoute(
+                  path: 'favorites',
+                  pageBuilder: (context, state) =>
+                      _page(state, const FavoritesScreen()),
+                ),
+                GoRoute(
+                  path: 'protein/:id',
+                  pageBuilder: (context, state) {
+                    final id = state.pathParameters['id'];
+                    return _page(
+                      state,
+                      id == null || id.isEmpty
+                          ? const _NotFoundScreen()
+                          : ProteinDetailScreen(
+                              key: ValueKey(id.toUpperCase()),
+                              id: id,
+                            ),
+                    );
+                  },
+                ),
+              ],
             ),
           ],
         ),
